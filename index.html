@@ -787,14 +787,18 @@
     applyTweaks(TWEAKS); persist();
   });
 
-  // Edit mode protocol
+  // Edit mode protocol — validate origin to prevent cross-origin abuse
+  const TRUSTED_ORIGINS = [window.location.origin];
   window.addEventListener("message", (ev) => {
+    if (!TRUSTED_ORIGINS.includes(ev.origin)) return;
     const d = ev.data || {};
     if (d.type === "__activate_edit_mode") tweaksEl.classList.add("open");
     if (d.type === "__deactivate_edit_mode") tweaksEl.classList.remove("open");
   });
   tweaksClose.addEventListener("click", () => tweaksEl.classList.remove("open"));
-  window.parent?.postMessage({type:"__edit_mode_available"}, "*");
+  if (window.parent && window.parent !== window) {
+    window.parent.postMessage({type:"__edit_mode_available"}, window.location.origin);
+  }
 
   // Smooth anchor
   document.querySelectorAll('a[href^="#"]').forEach(a => {
