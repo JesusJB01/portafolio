@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Jesus Jimenez — Fullstack Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Space+Grotesk:wght@500;700&family=Archivo+Black&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+
+<script>
+  // Tweak defaults
+  const TWEAKS = /*EDITMODE-BEGIN*/{
+    "accent": "#ff4a1c",
+    "displayFont": "Archivo Black",
+    "density": "normal",
+    "theme": "dark"
+  }/*EDITMODE-END*/;
+</script>
+
+<style>
+  :root{
+    --accent: #ff4a1c;
+    --display: "Archivo Black", "Space Grotesk", system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+    --serif: "Instrument Serif", Georgia, serif;
+
+    --bg: #0d0d0d;
+    --fg: #f2efe9;
+    --muted: #8a8780;
+    --line: #2a2926;
+    --panel: #151412;
+    --inverse-bg: #f2efe9;
+    --inverse-fg: #0d0d0d;
+
+    --pad: 1.5rem;
+    --gutter: 1.25rem;
+    --row: 1.25rem;
+
+    --border: 1.5px solid var(--fg);
+    --border-thin: 1px solid var(--line);
+  }
+
+  [data-theme="light"]{
+    --bg: #f2efe9;
+    --fg: #0d0d0d;
+    --muted: #6b6861;
+    --line: #d7d3ca;
+    --panel: #ebe7df;
+    --inverse-bg: #0d0d0d;
+    --inverse-fg: #f2efe9;
+  }
+
+  [data-density="compact"]{ --pad: 1rem; --gutter: 0.9rem; --row: 0.9rem; }
+  [data-density="spacious"]{ --pad: 2.25rem; --gutter: 1.75rem; --row: 1.75rem; }
+
+  *{ box-sizing: border-box; overflow-wrap: break-word; }
+  html,body{ margin:0; padding:0; background: var(--bg); color: var(--fg);
+    font-family: var(--mono); font-size: 14px; line-height: 1.45;
+    font-feature-settings: "ss01", "ss02", "cv11";
+    overflow-x: hidden;
+  }
+  body{
+    background-image:
+      linear-gradient(to right, color-mix(in oklab, var(--fg) 5%, transparent) 1px, transparent 1px);
+    background-size: calc(100% / 12) 100%;
+    min-height: 100vh;
+  }
+
+  a{ color: inherit; text-decoration: none; }
+  button{ font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  ::selection{ background: var(--accent); color: #0d0d0d; }
+
+  /* ——— LAYOUT ——— */
+  .wrap{ max-width: 1440px; margin: 0 auto; padding: 0 var(--pad); }
+
+  /* Top bar */
+  .topbar{
+    display:grid; grid-template-columns: 1fr auto 1fr; align-items:center;
+    border-bottom: var(--border);
+    padding: 0.9rem var(--pad);
+    position: sticky; top:0; background: var(--bg); z-index: 40;
+  }
+  .topbar .left{ display:flex; gap:1rem; align-items:center; font-weight:700; letter-spacing:.02em; }
+  .topbar .center{ display:flex; gap:1.25rem; justify-content:center; font-size:12px; text-transform:uppercase; letter-spacing:.12em; }
+  .topbar .right{ display:flex; gap:.5rem; justify-content:flex-end; align-items:center; font-size:12px; }
+  .topbar a.nav{ position:relative; }
+  .topbar a.nav:hover{ color: var(--accent); }
+  .dot{ width:8px; height:8px; background: var(--accent); display:inline-block; }
+  .status{ display:flex; align-items:center; gap:.45rem; color: var(--muted); }
+  .status .pulse{ width:8px; height:8px; background: #39d353; border-radius:50%; box-shadow: 0 0 0 0 rgba(57,211,83,.7); animation: pulse 1.8s infinite; }
+  @keyframes pulse{ 0%{ box-shadow: 0 0 0 0 rgba(57,211,83,.7);} 70%{box-shadow: 0 0 0 8px rgba(57,211,83,0);} 100%{box-shadow: 0 0 0 0 rgba(57,211,83,0);} }
+
+  .theme-btn{ border: var(--border-thin); padding: .35rem .55rem; display:inline-flex; gap:.4rem; align-items:center; }
+  .theme-btn:hover{ background: var(--fg); color: var(--bg); }
+
+  /* ——— HERO ——— */
+  .hero{
+    border-bottom: var(--border);
+    padding: 2.5rem var(--pad) 1.25rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-grid{
+    display:grid; grid-template-columns: 1.1fr .9fr; gap: 2rem; align-items:end;
+  }
+  .kicker{
+    display:flex; gap:.6rem; align-items:center; font-size:12px; text-transform:uppercase; letter-spacing:.18em; color: var(--muted);
+    margin-bottom: 1.5rem;
+  }
+  .kicker .sq{ width:10px; height:10px; background: var(--accent); }
+  h1.display{
+    font-family: var(--display);
+    font-weight: 900;
+    font-size: clamp(56px, 10vw, 168px);
+    line-height: .86;
+    letter-spacing: -0.03em;
+    margin: 0;
+    text-transform: uppercase;
+  }
+  h1.display .italic{ font-family: var(--serif); font-style: italic; font-weight: 400; text-transform: none; letter-spacing: -0.02em; }
+  h1.display .outline{
+    -webkit-text-stroke: 2px var(--fg);
+    color: transparent;
+  }
+  h1.display .hl{ background: var(--accent); color: #0d0d0d; padding: 0 .04em; }
+
+  .hero-meta{
+    border-left: var(--border);
+    padding-left: 1.25rem;
+    display:grid; gap:1.1rem;
+    font-size: 13px;
+  }
+  .hero-meta dl{ margin:0; display:grid; grid-template-columns: 80px 1fr; row-gap:.35rem; column-gap:.75rem;}
+  .hero-meta dt{ color: var(--muted); text-transform:uppercase; letter-spacing:.12em; font-size:11px;}
+  .hero-meta dd{ margin:0; }
+
+  .hero-bio{ max-width: 48ch; font-size: 15px; line-height: 1.55; }
+  .hero-bio b{ background: var(--fg); color: var(--bg); padding: 0 .25em; }
+
+  .hero-ticker{
+    margin-top: 1.75rem;
+    border-top: var(--border);
+    padding-top: .85rem;
+    display:flex; justify-content:space-between; gap:1rem; color: var(--muted); font-size:11px;
+    text-transform:uppercase; letter-spacing:.14em;
+  }
+
+  /* ——— MARQUEE ——— */
+  .marquee{
+    border-bottom: var(--border);
+    background: var(--fg); color: var(--bg);
+    overflow: hidden; white-space: nowrap;
+    font-family: var(--display); text-transform: uppercase;
+    font-size: clamp(24px, 3vw, 40px); line-height: 1;
+    padding: .55rem 0;
+  }
+  .marquee .track{ display:inline-block; animation: marquee 30s linear infinite; }
+  .marquee .item{ display:inline-flex; align-items:center; gap: 1rem; margin-right: 1rem;}
+  .marquee .star{ color: var(--accent); font-family: var(--mono); font-weight: 800; }
+  @keyframes marquee { from{ transform: translateX(0);} to{ transform: translateX(-50%);} }
+
+  /* ——— SECTION HEADER ——— */
+  section{ border-bottom: var(--border); }
+  .sec-head{
+    display:grid; grid-template-columns: 120px 1fr auto; gap:1.5rem;
+    padding: 1rem var(--pad);
+    border-bottom: var(--border-thin);
+    align-items: baseline;
+    font-size: 12px; text-transform: uppercase; letter-spacing:.18em; color: var(--muted);
+  }
+  .sec-head .num{ color: var(--fg); font-weight:700;}
+  .sec-head h2{
+    margin:0;
+    font-family: var(--display); font-weight:900;
+    font-size: clamp(26px, 3.2vw, 44px);
+    line-height: 1; letter-spacing: -0.02em;
+    color: var(--fg); text-transform: uppercase;
+  }
+  .sec-body{ padding: 1.75rem var(--pad) 2.25rem; }
+
+  /* ——— ABOUT ——— */
+  .about-grid{ display:grid; grid-template-columns: 1.2fr 1fr; gap: 2rem; }
+  .about-grid p{ font-size: 16px; line-height: 1.6; max-width: 60ch; }
+  .about-grid p + p{ margin-top: .8rem; }
+  .about-grid .quote{
+    font-family: var(--serif); font-style: italic; font-size: clamp(22px, 2.5vw, 34px); line-height: 1.2;
+    border-left: 3px solid var(--accent); padding-left: 1rem;
+  }
+  .facts{
+    display:grid; grid-template-columns: 1fr 1fr; border: var(--border);
+  }
+  .facts .cell{ padding: 1rem; border-right: var(--border-thin); border-bottom: var(--border-thin); }
+  .facts .cell:nth-child(2n){ border-right: 0; }
+  .facts .cell:nth-last-child(-n+2){ border-bottom: 0; }
+  .facts .k{ font-size: 11px; text-transform: uppercase; letter-spacing:.14em; color: var(--muted); }
+  .facts .v{ font-family: var(--display); font-size: clamp(28px, 3vw, 44px); line-height:1; margin-top:.3rem; }
+  .facts .v small{ font-family: var(--mono); font-weight:400; font-size:12px; color: var(--muted); margin-left:.3rem; }
+
+  /* ——— PROJECTS ——— */
+  .projects{ display:grid; }
+  .proj{
+    display:grid; grid-template-columns: 80px 1.4fr 1fr 120px 80px;
+    gap:1rem; align-items:center;
+    padding: 1.1rem var(--pad);
+    border-bottom: var(--border-thin);
+    cursor: pointer;
+    transition: background .15s, color .15s;
+  }
+  .proj:last-child{ border-bottom: 0; }
+  .proj:hover{ background: var(--accent); color:#0d0d0d; }
+  .proj:hover .arrow{ transform: translateX(6px); }
+  .proj .idx{ font-size:12px; color: var(--muted); }
+  .proj:hover .idx, .proj:hover .tag, .proj:hover .year{ color:#0d0d0d; }
+  .proj .title{ font-family: var(--display); font-size: clamp(22px, 2.4vw, 34px); line-height:1; text-transform:uppercase; }
+  .proj .title .it{ font-family: var(--serif); font-style: italic; font-weight: 400; text-transform: none; letter-spacing: -0.01em; }
+  .proj .desc{ font-size: 13px; color: var(--muted); max-width: 42ch; }
+  .proj .tag{ font-size:11px; text-transform:uppercase; letter-spacing:.12em; color: var(--muted); }
+  .proj .year{ font-size:12px; color: var(--muted); }
+  .proj .arrow{ font-family: var(--mono); font-weight:800; transition: transform .2s; }
+
+  /* Featured project preview */
+  .featured{
+    display:grid; grid-template-columns: 1fr 1fr; border: var(--border);
+    margin: 0 var(--pad) 2rem;
+  }
+  .featured .left{ padding: 1.5rem; border-right: var(--border-thin); display:grid; gap:1rem; align-content:space-between; }
+  .featured .right{
+    aspect-ratio: 4/3;
+    background: var(--panel);
+    position: relative;
+    overflow:hidden;
+  }
+  @keyframes floatImg {
+    0%, 100% { transform: translate(-50%, -50%); box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+    50% { transform: translate(-50%, -53%); box-shadow: 0 20px 40px rgba(0,0,0,0.5); }
+  }
+  .featured .right img.cap-web {
+    position: absolute;
+    width: 90%;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 6px;
+    border: var(--border-thin);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    animation: floatImg 6s ease-in-out infinite;
+  }
+  .featured .right img.cap-mobile {
+    display: none;
+    position: absolute;
+    height: 90%;
+    width: auto;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 12px;
+    border: var(--border-thin);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    animation: floatImg 6s ease-in-out infinite;
+  }
+  .featured .label{ font-size:11px; text-transform:uppercase; letter-spacing:.16em; color: var(--muted); }
+  .featured h3{ font-family: var(--display); font-size: clamp(28px, 3vw, 44px); margin:0; line-height:.95; text-transform:uppercase; }
+  .featured .stack-line{ display:flex; flex-wrap:wrap; gap:.35rem; }
+  .chip{ border: var(--border-thin); padding: .2rem .5rem; font-size: 11px; text-transform:uppercase; letter-spacing:.1em; }
+  .chip.solid{ background: var(--fg); color: var(--bg); border-color: var(--fg); }
+
+  /* ——— STACK ——— */
+  .stack{
+    display:grid; grid-template-columns: repeat(6, 1fr);
+    border-top: var(--border-thin);
+  }
+  .stack .cell{
+    padding: 1rem; border-right: var(--border-thin); border-bottom: var(--border-thin);
+    aspect-ratio: 1/1; display:flex; flex-direction:column; justify-content:space-between;
+    transition: background .15s, color .15s;
+  }
+  .stack .cell:hover{ background: var(--fg); color: var(--bg); }
+  .stack .cell:nth-child(6n){ border-right: 0; }
+  .stack .k{ font-size: 11px; text-transform: uppercase; letter-spacing:.12em; color: var(--muted); }
+  .stack .cell:hover .k{ color: var(--bg); }
+  .stack .v{ font-family: var(--display); font-size: clamp(18px, 1.8vw, 28px); line-height:1; text-transform:uppercase; }
+  .stack .lvl{ display:flex; gap:3px; margin-top:.4rem; }
+  .stack .lvl span{ width:14px; height:6px; background: color-mix(in oklab, var(--fg) 15%, transparent); }
+  .stack .lvl span.on{ background: var(--accent); }
+  .stack .cell:hover .lvl span{ background: color-mix(in oklab, var(--bg) 25%, transparent);}
+  .stack .cell:hover .lvl span.on{ background: var(--accent); }
+
+  /* ——— TIMELINE ——— */
+  .timeline{ display:grid; gap:0; }
+  .ev{
+    display:grid; grid-template-columns: 140px 1fr 220px;
+    gap: 1rem; padding: 1.1rem var(--pad);
+    border-bottom: var(--border-thin);
+    align-items: baseline;
+  }
+  .ev:last-child{ border-bottom: 0; }
+  .ev .when{ font-size:12px; color: var(--muted); letter-spacing:.08em; }
+  .ev .what{ }
+  .ev .what h4{ margin:0; font-family: var(--display); font-size: clamp(18px, 1.7vw, 24px); line-height:1; text-transform:uppercase; }
+  .ev .what p{ margin:.4rem 0 0; font-size:13px; color: var(--muted); max-width: 54ch; }
+  .ev .where{ font-size: 12px; text-transform:uppercase; letter-spacing:.12em; text-align:right; }
+
+  /* ——— CONTACT ——— */
+  .contact{
+    display:grid; grid-template-columns: 1.3fr 1fr; gap: 0;
+  }
+  .contact .left{ padding: 2rem var(--pad) 2.5rem; border-right: var(--border-thin); }
+  .contact .big{
+    font-family: var(--display); font-size: clamp(44px, 8vw, 140px); line-height:.85; letter-spacing: -0.03em;
+    text-transform:uppercase; margin:0;
+  }
+  .contact .big .em{ font-family: var(--serif); font-style: italic; font-weight: 400; text-transform: none; letter-spacing: -0.02em;}
+  .contact .big a:hover{ color: var(--accent); }
+  .contact .right{ padding: 2rem var(--pad) 2.5rem; display:grid; gap: 1rem; align-content:start; }
+  .links{ display:grid; gap: .6rem; }
+  .links a{
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.5rem;
+    border-bottom: var(--border-thin); padding: .6rem 0; font-size: 14px;
+  }
+  .links a:hover{ color: var(--accent); }
+  .links a .arrow{ font-family: var(--mono); }
+  .badge{
+    border: var(--border-thin); padding: .4rem .6rem; display:inline-flex; gap:.4rem; align-items:center;
+    font-size: 11px; text-transform: uppercase; letter-spacing:.14em; color: var(--muted); width: fit-content;
+  }
+
+  /* ——— FOOTER ——— */
+  footer{
+    padding: 1rem var(--pad); display:grid; grid-template-columns: 1fr 1fr 1fr; gap:1rem;
+    font-size: 11px; text-transform: uppercase; letter-spacing:.14em; color: var(--muted);
+  }
+  footer .c{ text-align:center; }
+  footer .r{ text-align:right; }
+
+  /* ——— TWEAKS PANEL ——— */
+  .tweaks{
+    position: fixed; right: 16px; bottom: 16px; z-index: 90;
+    width: 280px; background: var(--bg); color: var(--fg);
+    border: var(--border); padding: .9rem; display: none;
+    font-family: var(--mono); box-shadow: 6px 6px 0 var(--fg);
+  }
+  .tweaks.open{ display:grid; gap:.7rem; }
+  .tweaks h5{ margin:0 0 .2rem; font-family: var(--display); font-size: 16px; text-transform: uppercase; letter-spacing:.04em; display:flex; justify-content:space-between; align-items:center;}
+  .tweaks h5 .close{ font-size: 12px; cursor:pointer; }
+  .tweak-row{ display:grid; gap:.3rem;}
+  .tweak-row label{ font-size: 10px; text-transform: uppercase; letter-spacing:.16em; color: var(--muted); }
+  .tweak-row .swatches{ display:flex; gap: .35rem; flex-wrap:wrap; }
+  .tweak-row .sw{ width: 26px; height: 26px; border: var(--border-thin); cursor:pointer; }
+  .tweak-row .sw.active{ outline: 2px solid var(--fg); outline-offset: 2px; }
+  .tweak-row select{
+    font: inherit; background: var(--bg); color: var(--fg); border: var(--border-thin);
+    padding: .35rem .5rem;
+  }
+
+  @media (max-width: 960px){
+    .topbar { display: flex; justify-content: space-between; }
+    .topbar .center{ display:none; }
+    .hero-grid{ grid-template-columns: 1fr; }
+    .hero-meta{ border-left: 0; border-top: var(--border); padding: 1rem 0 0; }
+    .hero-ticker span:nth-child(2) { display: none; }
+    .about-grid{ grid-template-columns: 1fr; }
+    .featured{ grid-template-columns: 1fr; }
+    .featured .left{ border-right: 0; border-bottom: var(--border-thin); }
+    .stack{ grid-template-columns: repeat(3, 1fr); }
+    .stack .cell:nth-child(6n){ border-right: var(--border-thin); }
+    .stack .cell:nth-child(3n){ border-right: 0; }
+    .proj{ grid-template-columns: 40px 1fr 60px; }
+    .proj .desc, .proj .tag{ display: none; }
+    .ev{ grid-template-columns: 90px 1fr; }
+    .ev .where{ display: none; }
+    .contact{ grid-template-columns: 1fr; }
+    .contact .left{ border-right: 0; border-bottom: var(--border-thin); }
+    footer{ grid-template-columns: 1fr; gap: 0.5rem; }
+    footer .c, footer .r{ text-align:left; }
+  }
+
+  @media (max-width: 600px){
+    .topbar .right .status { display: none; }
+    .topbar .left { font-size: 12px; }
+    .sec-head{ grid-template-columns: auto 1fr; gap: 1rem; }
+    .sec-head > span:last-child { display: none; }
+    .stack{ grid-template-columns: repeat(2, 1fr); }
+    .stack .cell:nth-child(3n){ border-right: var(--border-thin); }
+    .stack .cell:nth-child(2n){ border-right: 0; }
+    .ev{ grid-template-columns: 1fr; gap: 0.2rem; }
+    .proj { grid-template-columns: 1fr 40px; }
+    .proj .idx { display: none; }
+    .hero-ticker { flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+    h1.display { font-size: clamp(40px, 12vw, 168px); }
+    .contact .big { font-size: clamp(34px, 10vw, 140px); }
+    .featured .right img.cap-web { display: none; }
+    .featured .right img.cap-mobile { display: block; }
+  }
+</style>
+</head>
+<body data-theme="dark" data-density="normal">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="left">
+      <span class="dot"></span>
+      <span>JJ / JESUS.JIMENEZ</span>
+    </div>
+    <nav class="center">
+      <a class="nav" href="#work">Proyectos</a>
+      <a class="nav" href="#about">Sobre mí</a>
+      <a class="nav" href="#stack">Stack</a>
+      <a class="nav" href="#timeline">Trayectoria</a>
+      <a class="nav" href="#contact">Contacto</a>
+    </nav>
+    <div class="right">
+      <span class="status"><span class="pulse"></span> Disponible · 2026</span>
+      <button class="theme-btn" id="themeBtn" aria-label="Cambiar tema">
+        <span id="themeIcon">◐</span><span id="themeLbl">DARK</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero" id="top">
+    <div class="kicker">
+      <span class="sq"></span>
+      <span>Portafolio · v26.04 · Fullstack developer</span>
+    </div>
+
+    <div class="hero-grid">
+      <div>
+        <h1 class="display">
+          Jesus<br>
+          <span class="outline">Jime</span><span class="hl">nez</span><br>
+          <span class="italic">construye</span> cosas<br>
+          para la web.
+        </h1>
+      </div>
+      <aside class="hero-meta">
+        <p class="hero-bio">
+          <b>Fullstack developer junior</b> enfocado en construir productos reales con <b>Next.js, TypeScript y Postgres</b>. Actualmente trabajando con Prisma, Supabase y Vercel AI SDK para integrar IA en flujos clínicos y de contenido.
+        </p>
+        <dl>
+          <dt>Rol</dt><dd>Fullstack Dev · Jr.</dd>
+          <dt>Stack</dt><dd>Next · TS · Prisma · PG</dd>
+          <dt>GitHub</dt><dd>@JesusJB01</dd>
+          <dt>Estado</dt><dd>Disponible — part/full-time</dd>
+        </dl>
+      </aside>
+    </div>
+
+    <div class="hero-ticker">
+      <span>↳ DESLIZA PARA ENTRAR</span>
+      <span>ÍNDICE · 01 INICIO / 02 PROYECTOS / 03 SOBRE MÍ / 04 STACK / 05 LOG / 06 CONTACTO</span>
+      <span>github.com/JesusJB01</span>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee" aria-hidden="true">
+    <div class="track">
+      <span class="item">Next.js <span class="star">✱</span></span>
+      <span class="item">TypeScript <span class="star">✱</span></span>
+      <span class="item">React <span class="star">✱</span></span>
+      <span class="item">Prisma <span class="star">✱</span></span>
+      <span class="item">Postgres <span class="star">✱</span></span>
+      <span class="item">Supabase <span class="star">✱</span></span>
+      <span class="item">Tailwind <span class="star">✱</span></span>
+      <span class="item">shadcn/ui <span class="star">✱</span></span>
+      <span class="item">Vercel AI SDK <span class="star">✱</span></span>
+      <span class="item">Zustand <span class="star">✱</span></span>
+      <span class="item">Next.js <span class="star">✱</span></span>
+      <span class="item">TypeScript <span class="star">✱</span></span>
+      <span class="item">React <span class="star">✱</span></span>
+      <span class="item">Prisma <span class="star">✱</span></span>
+      <span class="item">Postgres <span class="star">✱</span></span>
+      <span class="item">Supabase <span class="star">✱</span></span>
+      <span class="item">Tailwind <span class="star">✱</span></span>
+      <span class="item">shadcn/ui <span class="star">✱</span></span>
+      <span class="item">Vercel AI SDK <span class="star">✱</span></span>
+      <span class="item">Zustand <span class="star">✱</span></span>
+    </div>
+  </div>
+
+  <!-- WORK / PROJECTS -->
+  <section id="work">
+    <div class="sec-head">
+      <span class="num">/02</span>
+      <h2>Proyectos <span style="font-family:var(--serif); font-style:italic; font-weight:400; text-transform:none;">— lo que he construido</span></h2>
+      <span>2024 — 2026</span>
+    </div>
+
+    <!-- Featured -->
+    <div class="featured">
+      <div class="left">
+        <div>
+          <div class="label">/ DESTACADO · 01 — case study</div>
+          <h3>agendaMeDoc <span style="font-family:var(--serif); font-style:italic; font-weight:400; text-transform:none;">— SaaS médico con IA</span></h3>
+        </div>
+        <p style="max-width:44ch; font-size: 14px; color: var(--muted);">
+          Plataforma SaaS para gestión de clínicas y directorio de profesionales de salud. Agenda, expediente clínico, reservas públicas y un agente de IA que asiste a los médicos: resumen clínico, transcripción de consultas y cache semántico. RBAC con 4 roles.
+        </p>
+        <div class="stack-line">
+          <span class="chip solid">Next.js 16</span>
+          <span class="chip">React 19</span>
+          <span class="chip">TypeScript</span>
+          <span class="chip">Prisma 7</span>
+          <span class="chip">Postgres</span>
+          <span class="chip">Supabase</span>
+          <span class="chip">Better Auth</span>
+          <span class="chip">Vercel AI SDK</span>
+          <span class="chip">shadcn/ui</span>
+          <span class="chip">Upstash</span>
+          <span class="chip">Sentry</span>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem; justify-content:space-between; font-size:11px; text-transform:uppercase; letter-spacing:.14em; color: var(--muted);">
+          <span>↳ github.com/JesusJB01/project-medical</span>
+          <span>privado · demo a pedido</span>
+        </div>
+      </div>
+      <div class="right" aria-label="Project capture">
+        <img src="capture-web.png" alt="agendaMeDoc web interface" class="cap-web" loading="lazy" />
+        <img src="capture-mobile.png" alt="agendaMeDoc mobile interface" class="cap-mobile" loading="lazy" />
+      </div>
+    </div>
+
+    <!-- List -->
+    <div class="projects" role="list">
+      <a class="proj" role="listitem" href="https://github.com/JesusJB01/revepsic" target="_blank" rel="noopener">
+        <span class="idx">[02]</span>
+        <span class="title">revepsic <span class="it">— revista digital</span></span>
+        <span class="desc">Revista electrónica de psicología con blog, editor rich-text y CMS propio sobre Supabase.</span>
+        <span class="tag">Next · Supabase · NextUI</span>
+        <span class="year">2024 &nbsp; <span class="arrow">→</span></span>
+      </a>
+      <a class="proj" role="listitem" href="https://github.com/JesusJB01/Blog" target="_blank" rel="noopener">
+        <span class="idx">[03]</span>
+        <span class="title">Blog <span class="it">— Next + daisyUI</span></span>
+        <span class="desc">Blog construido con Next.js, Tailwind y daisyUI. Maquetación limpia y tipografía legible.</span>
+        <span class="tag">Next · Tailwind · daisyUI</span>
+        <span class="year">2024 &nbsp; <span class="arrow">→</span></span>
+      </a>
+      <a class="proj" role="listitem" href="https://github.com/JesusJB01/Uptask_Mern_front" target="_blank" rel="noopener">
+        <span class="idx">[04]</span>
+        <span class="title">Uptask <span class="it">— MERN</span></span>
+        <span class="desc">Gestor de proyectos MERN con Context API y Socket.IO en tiempo real.</span>
+        <span class="tag">MERN · Socket.IO</span>
+        <span class="year">2023 &nbsp; <span class="arrow">→</span></span>
+      </a>
+      <a class="proj" role="listitem" href="https://github.com/JesusJB01/cryptoApp" target="_blank" rel="noopener">
+        <span class="idx">[05]</span>
+        <span class="title">cryptoApp</span>
+        <span class="desc">Consulta de criptomonedas en tiempo real consumiendo API pública. Práctica con React + fetch.</span>
+        <span class="tag">React · API</span>
+        <span class="year">2023 &nbsp; <span class="arrow">→</span></span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="sec-head">
+      <span class="num">/03</span>
+      <h2>Sobre mí <span style="font-family:var(--serif); font-style:italic; font-weight:400; text-transform:none;">— la versión corta</span></h2>
+      <span>bio.md</span>
+    </div>
+    <div class="sec-body">
+      <div class="about-grid">
+        <div>
+          <p class="quote">"Prefiero código que se lee como prosa y se despliega como concreto."</p>
+          <p>
+            Soy Jesús Jiménez — fullstack developer junior trabajando principalmente con el ecosistema <b>Next.js + TypeScript + Postgres</b>. Me gusta construir productos reales de punta a punta: desde el schema de Prisma hasta el último pixel del componente.
+          </p>
+          <p>
+            En el último año he profundizado en arquitecturas con Server Actions, RBAC con Better Auth, integración de IA con Vercel AI SDK, y ops sobre Supabase. Me importa lo poco glamoroso: formularios accesibles, migraciones que no pierden datos, commits legibles.
+          </p>
+          <p style="color: var(--muted); font-size:13px;">
+            — Siempre aprendiendo. Actualmente explorando edge functions y workers con QStash.
+          </p>
+        </div>
+        <div class="facts">
+          <div class="cell"><div class="k">Repos públicos</div><div class="v">40+ <small>/ github</small></div></div>
+          <div class="cell"><div class="k">Stack principal</div><div class="v">Next <small>/ Prisma / PG</small></div></div>
+          <div class="cell"><div class="k">Idiomas</div><div class="v">ES <small>/ EN técnico</small></div></div>
+          <div class="cell"><div class="k">Enfoque</div><div class="v">Fullstack <small>/ con IA</small></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STACK -->
+  <section id="stack">
+    <div class="sec-head">
+      <span class="num">/04</span>
+      <h2>Stack <span style="font-family:var(--serif); font-style:italic; font-weight:400; text-transform:none;">— niveles honestos</span></h2>
+      <span>herramientas que sí uso</span>
+    </div>
+    <div class="stack" id="stackGrid">
+      <!-- filled by JS -->
+    </div>
+  </section>
+
+  <!-- TIMELINE -->
+  <section id="timeline">
+    <div class="sec-head">
+      <span class="num">/05</span>
+      <h2>Log <span style="font-family:var(--serif); font-style:italic; font-weight:400; text-transform:none;">— los últimos dos años</span></h2>
+      <span>git log --author=jesus</span>
+    </div>
+    <div class="timeline">
+      <div class="ev">
+        <div class="when">2025 — 2026 →</div>
+        <div class="what"><h4>agendaMeDoc · project-medical</h4><p>SaaS médico con IA. Next 16, Prisma 7, Better Auth, Vercel AI SDK. RBAC de 4 roles, flujo de reservas públicas y expediente clínico.</p></div>
+        <div class="where">Proyecto principal</div>
+      </div>
+      <div class="ev">
+        <div class="when">2024</div>
+        <div class="what"><h4>revepsic · revista de psicología</h4><p>Blog y CMS propio sobre Supabase. Editor rich-text con React Quill, animaciones con Framer Motion, UI con NextUI.</p></div>
+        <div class="where">Proyecto web</div>
+      </div>
+      <div class="ev">
+        <div class="when">2023 — 2024</div>
+        <div class="what"><h4>Aprendizaje intensivo</h4><p>MERN Stack (Uptask con Socket.IO), consumo de APIs (cryptoApp), testing con Jest, Vue, Nest, prácticas con webhooks y FastAPI.</p></div>
+        <div class="where">Autodidacta</div>
+      </div>
+      <div class="ev">
+        <div class="when">2023 →</div>
+        <div class="what"><h4>Inicio en desarrollo</h4><p>Primeros pasos con React, vanilla JS y PHP. Pequeños proyectos para clientes y práctica constante subiendo código a GitHub.</p></div>
+        <div class="where">GitHub · @JesusJB01</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="sec-head">
+      <span class="num">/06</span>
+      <h2>Contacto <span style="font-family:var(--serif); font-style:italic; font-weight:400; text-transform:none;">— vamos a construir</span></h2>
+      <span>respondo en 24h</span>
+    </div>
+    <div class="contact">
+      <div class="left">
+        <span class="badge"><span class="pulse" style="width:8px;height:8px;background:#39d353;border-radius:50%;"></span> Disponible para roles junior &amp; mid</span>
+        <h3 class="big">
+          Di <span class="em">hola</span>,<br>
+          o mejor<br>
+          <a href="https://github.com/JesusJB01" target="_blank" rel="noopener">escríbeme.</a>
+        </h3>
+      </div>
+      <div class="right">
+        <div class="label" style="font-size:11px; text-transform:uppercase; letter-spacing:.16em; color: var(--muted);">/ canales</div>
+        <div class="links">
+          <a href="https://github.com/JesusJB01" target="_blank" rel="noopener"><span>github.com/JesusJB01</span><span class="arrow">↗</span></a>
+          <a href="https://github.com/JesusJB01/project-medical" target="_blank" rel="noopener"><span>project-medical · agendaMeDoc</span><span class="arrow">↗</span></a>
+          <a href="https://github.com/JesusJB01/revepsic" target="_blank" rel="noopener"><span>revepsic</span><span class="arrow">↗</span></a>
+          <a href="#"><span>linkedin · próximamente</span><span class="arrow">↗</span></a>
+        </div>
+        <div class="label" style="margin-top:.75rem; font-size:11px; text-transform:uppercase; letter-spacing:.16em; color: var(--muted);">/ @JesusJB01 · 40+ repositorios públicos y privados</div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="l">© 2026 · Jesus Jimenez · @JesusJB01</div>
+    <div class="c">Build 26.04.001 · commit a7f3c21</div>
+    <div class="r">Sin cookies. Sin tracking. <span style="color: var(--accent);">✱</span></div>
+  </footer>
+
+  <!-- TWEAKS PANEL -->
+  <div class="tweaks" id="tweaks">
+    <h5>Tweaks <span class="close" id="tweaksClose">[ × ]</span></h5>
+    <div class="tweak-row">
+      <label>Acento</label>
+      <div class="swatches" id="accentSwatches">
+        <div class="sw" data-color="#ff4a1c" style="background:#ff4a1c"></div>
+        <div class="sw" data-color="#39d353" style="background:#39d353"></div>
+        <div class="sw" data-color="#7aa2ff" style="background:#7aa2ff"></div>
+        <div class="sw" data-color="#e4cb3a" style="background:#e4cb3a"></div>
+        <div class="sw" data-color="#d4d4d4" style="background:#d4d4d4"></div>
+        <div class="sw" data-color="#ff4a8b" style="background:#ff4a8b"></div>
+      </div>
+    </div>
+    <div class="tweak-row">
+      <label>Fuente display</label>
+      <select id="displaySel">
+        <option value='"Archivo Black"'>Archivo Black</option>
+        <option value='"Space Grotesk"'>Space Grotesk</option>
+        <option value='"JetBrains Mono"'>JetBrains Mono</option>
+        <option value='"Instrument Serif"'>Instrument Serif</option>
+      </select>
+    </div>
+    <div class="tweak-row">
+      <label>Densidad</label>
+      <select id="densitySel">
+        <option value="compact">Compacta</option>
+        <option value="normal" selected>Normal</option>
+        <option value="spacious">Amplia</option>
+      </select>
+    </div>
+    <div class="tweak-row">
+      <label>Tema</label>
+      <select id="themeSel">
+        <option value="dark">Oscuro</option>
+        <option value="light">Claro</option>
+      </select>
+    </div>
+  </div>
+
+<script>
+  // ——— STACK GRID ———
+  const stack = [
+    { k:"Lenguaje",      v:"TypeScript", lvl:4 },
+    { k:"Framework",     v:"Next.js 16", lvl:4 },
+    { k:"UI",            v:"React 19", lvl:4 },
+    { k:"Estilos",       v:"Tailwind · shadcn", lvl:4 },
+    { k:"ORM",           v:"Prisma 7", lvl:3 },
+    { k:"Base de datos", v:"Postgres · Supabase", lvl:3 },
+    { k:"Auth",          v:"Better Auth", lvl:3 },
+    { k:"IA",            v:"Vercel AI SDK", lvl:3 },
+    { k:"Cache / Colas", v:"Upstash · QStash", lvl:2 },
+    { k:"Testing",       v:"Vitest · RTL", lvl:2 },
+    { k:"Realtime",      v:"Socket.IO", lvl:3 },
+    { k:"Tooling",       v:"pnpm · Sentry", lvl:3 },
+  ];
+  const grid = document.getElementById("stackGrid");
+  grid.innerHTML = stack.map(s => `
+    <div class="cell">
+      <div class="k">${s.k}</div>
+      <div>
+        <div class="v">${s.v}</div>
+        <div class="lvl">
+          ${[1,2,3,4,5].map(i => `<span class="${i<=s.lvl?'on':''}"></span>`).join("")}
+        </div>
+      </div>
+    </div>
+  `).join("");
+
+  // ——— THEME TOGGLE ———
+  const body = document.body;
+  const btn = document.getElementById("themeBtn");
+  const icon = document.getElementById("themeIcon");
+  const lbl = document.getElementById("themeLbl");
+  function setTheme(t){
+    body.dataset.theme = t;
+    icon.textContent = t === "dark" ? "◐" : "◑";
+    lbl.textContent = t.toUpperCase();
+    document.getElementById("themeSel").value = t;
+  }
+  btn.addEventListener("click", () => {
+    setTheme(body.dataset.theme === "dark" ? "light" : "dark");
+    persist();
+  });
+
+  // ——— TWEAKS ———
+  const tweaksEl = document.getElementById("tweaks");
+  const tweaksClose = document.getElementById("tweaksClose");
+
+  function applyTweaks(t){
+    document.documentElement.style.setProperty("--accent", t.accent);
+    document.documentElement.style.setProperty("--display", `"${t.displayFont}", "Space Grotesk", system-ui, sans-serif`);
+    body.dataset.density = t.density;
+    setTheme(t.theme);
+    // Reflect in UI
+    document.querySelectorAll("#accentSwatches .sw").forEach(sw => {
+      sw.classList.toggle("active", sw.dataset.color.toLowerCase() === t.accent.toLowerCase());
+    });
+    document.getElementById("displaySel").value = `"${t.displayFont}"`;
+    document.getElementById("densitySel").value = t.density;
+  }
+  applyTweaks(TWEAKS);
+
+  function persist(){
+    window.parent?.postMessage({type:"__edit_mode_set_keys", edits: TWEAKS}, "*");
+  }
+
+  document.querySelectorAll("#accentSwatches .sw").forEach(sw => {
+    sw.addEventListener("click", () => {
+      TWEAKS.accent = sw.dataset.color;
+      applyTweaks(TWEAKS); persist();
+    });
+  });
+  document.getElementById("displaySel").addEventListener("change", (e) => {
+    TWEAKS.displayFont = e.target.value.replace(/"/g,'');
+    applyTweaks(TWEAKS); persist();
+  });
+  document.getElementById("densitySel").addEventListener("change", (e) => {
+    TWEAKS.density = e.target.value;
+    applyTweaks(TWEAKS); persist();
+  });
+  document.getElementById("themeSel").addEventListener("change", (e) => {
+    TWEAKS.theme = e.target.value;
+    applyTweaks(TWEAKS); persist();
+  });
+
+  // Edit mode protocol
+  window.addEventListener("message", (ev) => {
+    const d = ev.data || {};
+    if (d.type === "__activate_edit_mode") tweaksEl.classList.add("open");
+    if (d.type === "__deactivate_edit_mode") tweaksEl.classList.remove("open");
+  });
+  tweaksClose.addEventListener("click", () => tweaksEl.classList.remove("open"));
+  window.parent?.postMessage({type:"__edit_mode_available"}, "*");
+
+  // Smooth anchor
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener("click", (e) => {
+      const id = a.getAttribute("href").slice(1);
+      const el = document.getElementById(id);
+      if (el){ e.preventDefault(); window.scrollTo({top: el.offsetTop - 60, behavior: "smooth"}); }
+    });
+  });
+</script>
+
+</body>
+</html>
